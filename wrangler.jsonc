@@ -3,8 +3,8 @@
   "name": "parity",
   "main": "worker/index.ts",
   "compatibility_date": "2026-09-30",
-  // Served at https://parity.<account>.workers.dev until the custom domain is
-  // set up (see Hosting). Preview URLs are not used.
+  // Served at https://parity.<account>.workers.dev (parity.ocua.ca redirects
+  // there). Preview URLs are not used.
   "workers_dev": true,
   "preview_urls": false,
 
@@ -31,8 +31,6 @@
 
   "observability": { "enabled": true },
 
-  // Serve everything on Parity's domain, including custom hostnames like
-  // parity.ocua.ca that CNAME to it (see Hosting in the README). Until then it is
-  // served at https://parity.<account-subdomain>.workers.dev
+  // To serve a domain in your own Cloudflare account, add a route here.
   // "routes": [{ "pattern": "*/*", "zone_name": "<domain>" }],
 }

@@ -5,8 +5,9 @@
 //   yarn import_v2 --to https://<domain> --all                          # every league
 //   yarn import_v2 --to https://<domain> --all --from v2.sqlite         # the v2 migration
 //
-// The source is a v3 server (its /export endpoint, production by default) or a
-// v2 sqlite database. Importing replaces the league's data on the target and
+// The source is a running server (its /export endpoint, localhost:5000 by default,
+// where the old Python server runs) or a v2 sqlite database. Importing replaces
+// the league's data on the target and
 // needs the target's admin password in ADMIN_PASSWORD (or .dev.vars).
 //
 // (Local development doesn't need this, see the dev league in worker/dev.ts.)
@@ -18,7 +19,7 @@ import type { League, LeagueExport } from '../shared/types.ts';
 
 const { values: args } = parseArgs({
   options: {
-    from: { type: 'string', default: 'https://parity.ocua.ca' },
+    from: { type: 'string', default: 'http://localhost:5000' },
     to: { type: 'string' },
     all: { type: 'boolean', default: false },
     league: { type: 'string' },

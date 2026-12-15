@@ -2,7 +2,7 @@
 
 Stats and salaries for the [OCUA Parity League](https://www.ocua.ca/Parity-League), a league where we record stats for every game, turn them into (fake) player salaries, and teams have to stay under a salary cap to keep things balanced.
 
-Production: https://parity.kevinhughes27.workers.dev/ / https://parity.ocua.ca
+Production: https://parity.kevinhughes27.workers.dev (https://parity.ocua.ca redirects there)
 
 This is Parity 3.0. Previous versions (2014-2026) were a Python server with an Android stat keeping app in [kevinhughes27/parity-server](https://github.com/kevinhughes27/parity-server), now archived. This repo's history starts with a single commit of the v2 code at `20ee02d`, where v3 branched, followed by the v3 development commits.
 
@@ -93,7 +93,7 @@ yarn deploy          # build and deploy production
 yarn wrangler tail   # production logs
 ```
 
-The first `yarn deploy` publishes the Worker and app to your account's `workers.dev` subdomain at `https://parity.<account>.workers.dev`. There is no database or other service to create: a league's Durable Object (and its tables) is created the first time the Worker asks for it. Authenticate once with `yarn wrangler login`.
+The first `yarn deploy` publishes the Worker and app to your account's `workers.dev` subdomain at `https://parity.<account>.workers.dev`. There is no database or other service to create: a league's Durable Object (and its tables) is created the first time the Worker asks for it. Authenticate once with `yarn wrangler login`. A domain can't point at the Worker from another Cloudflare account, so `parity.ocua.ca` redirects to the workers.dev URL instead; use the workers.dev URL for API calls and `curl`.
 
 `wrangler.jsonc` declares the Worker's secrets as required, and Cloudflare only lets you `wrangler secret put` on a Worker that already exists. So the first deploy has to supply them in a git-ignored file called `prod.secrets`:
 
@@ -131,7 +131,7 @@ Without `--all` only the current league is imported. Importing replaces everythi
 
 1. Find the Zuluru page that lists the Parity teams. OCUA sets up some seasons as their own Zuluru league and others as a division of a bigger league, so it is either `.../zuluru/leagues/view?league=1234` or `.../zuluru/divisions/view?division=5678`.
 2. Add the league to the top of `shared/leagues.json` with that url as `zuluru`, then deploy.
-3. The next daily sync fills in the teams and schedule, or sync right away: `curl -u admin:$PASSWORD -X POST https://parity.ocua.ca/api/<league>/zuluru_sync`.
+3. The next daily sync fills in the teams and schedule, or sync right away: `curl -u admin:$PASSWORD -X POST https://parity.kevinhughes27.workers.dev/api/<league>/zuluru_sync`.
 
 Getting the name or url wrong is fixable afterwards, it is the same entry (see Leagues).
 
@@ -145,7 +145,7 @@ When it breaks (Zuluru changes its pages, the password changes) it fails before 
 
 ### Backups
 
-Durable Objects can be restored to any point in the last 30 days. For anything longer save the exports, e.g. `curl https://parity.ocua.ca/api/24/export > 24.json`.
+Durable Objects can be restored to any point in the last 30 days. For anything longer save the exports, e.g. `curl https://parity.kevinhughes27.workers.dev/api/24/export > 24.json`.
 
 ### For another organization
 

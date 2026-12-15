@@ -15,8 +15,8 @@ import miniGame from '../shared/fixtures/mini_game.json';
 import miniGame2 from '../shared/fixtures/mini_game2.json';
 import type { LeagueObject } from './league';
 
-// The v3 deployment. parity.ocua.ca still points at the old v2 server until the
-// cutover (see Deploying in the README), after which both urls are the same.
+// The production deployment. parity.ocua.ca redirects here because it is in a
+// different Cloudflare account and can't CNAME to the Worker.
 export const PRODUCTION = 'https://parity.kevinhughes27.workers.dev';
 
 export function fromProduction(request: Request) {

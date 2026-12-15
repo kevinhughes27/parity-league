@@ -1,4 +1,4 @@
-// Development only (`./dev up`), none of this is in production builds.
+// Development only (`yarn dev`), none of this is in production builds.
 //
 // The dev league (see shared/leagues.ts) is the only league on your machine. It
 // fills itself with made up teams, a schedule and a couple of games the first

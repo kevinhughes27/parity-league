@@ -1,7 +1,7 @@
 // Stat keeper helpers, ported from v2's test_stat_keeper.py.
 //
-// use `./dev e2e --headed --debug` and `await page.pause()` to step through a
-// test, or `./dev e2e --headed` to watch them run.
+// use `yarn e2e --headed --debug` and `await page.pause()` to step through a
+// test, or `yarn e2e --headed` to watch them run.
 
 import { expect, type Page } from '@playwright/test';
 

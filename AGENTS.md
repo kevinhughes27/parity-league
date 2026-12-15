@@ -17,9 +17,9 @@ Not done yet:
 
 - **The cutover.** Production is still v2 at https://parity.ocua.ca. v3 is deployed at https://parity.kevinhughes27.workers.dev with the v2 database imported. The only step left is OCUA pointing the `parity.ocua.ca` CNAME at that workers.dev URL.
 
-Still to verify (the sandbox has no podman and can't reach parity.ocua.ca):
+Still to verify (the sandbox can't reach parity.ocua.ca):
 
-- `./dev up` and `./dev e2e` in the Playwright image. `./dev deploy` and `./dev yarn wrangler` have been run by hand; the import script was run directly with Node 24.
+- `yarn dev` and `yarn e2e` in a browser. `yarn deploy` and `yarn wrangler` have been run by hand; the import script was run directly with Node 24.
 - The GitHub Actions workflow (`.github/workflows/ci.yml`).
 - The Zuluru login (needs real credentials). Parsing was tested against real public pages (teams lists, schedules) and a saved roster page.
 - Dev mode reading real leagues from production (`worker/dev.ts`). Tested against a local v2 server instead.
@@ -44,9 +44,9 @@ Follow ups:
 
 ## Working on it
 
-- Use `./dev` (podman) for everything, node is not run directly on the host. `./dev check` and `./dev e2e` before committing (in a sandbox without podman: `yarn type-check && yarn format:check && yarn test && yarn e2e`).
+- Run `yarn type-check && yarn format:check && yarn test && yarn e2e` before committing.
 - Never write to production. Dev mode can only read it. `scripts/import_v2.ts` writes wherever `--to` points.
-- `v2.sqlite` (git ignored, a copy of v2's database) is what `./dev yarn import_v2 --from v2.sqlite` imports. Refresh it from production right before the cutover.
+- `v2.sqlite` (git ignored, a copy of v2's database) is what `yarn import_v2 --from v2.sqlite` imports. Refresh it from production right before the cutover.
 - Style: small, plain code with comments that explain why. The README is hand written, no hard wrapped lines, and it's fine for it to explain Cloudflare concepts for newcomers.
 - The SQL schema (`SCHEMA` in `worker/league.ts`) is append only, each entry runs once per Durable Object. `migrations` in `wrangler.jsonc` is for Durable Object classes, not tables.
 
@@ -56,9 +56,9 @@ Follow ups:
 - `shared/leagues.ts` uses `import.meta.env?.DEV` (optional) because Node (e2e, scripts) has no `import.meta.env`. Worker code uses `import.meta.env.DEV` so vite can drop dev code from production builds; check `dist/` if you touch it.
 - The Cloudflare vite plugin handles requests before vite's `server.proxy`, which is why dev reads from production in the Worker (`worker/dev.ts`) and not in vite config.
 - The root `cloudflare()` vite plugin is disabled under vitest (`!process.env.VITEST`), the worker test project uses `cloudflareTest()` instead.
-- e2e tests share one league so they run one at a time. The e2e server is a production build with in memory storage (`E2E=1` sets `persistState: false`) on port 5174. `./dev e2e` reuses `./dev up` when it is running (the tests then target the dev league, `E2E_DEV`), otherwise it runs the build itself (`E2E_BUILT`) so its output is visible — Playwright hides the webServer's output.
+- e2e tests share one league so they run one at a time. The e2e server is a production build with in memory storage (`E2E=1` sets `persistState: false`) on port 5174, built and served by Playwright's webServer.
 - Wrangler reads secrets from `.dev.vars` if it exists and only then falls back to `process.env`. CI writes a `.dev.vars`.
-- `secrets.required` means a brand new Worker must be created with `./dev deploy --secrets-file prod.secrets`; `wrangler secret put` only works after the Worker exists. Later deploys keep existing secrets even without the file (`keepSecrets`).
+- `secrets.required` means a brand new Worker must be created with `yarn deploy --secrets-file prod.secrets`; `wrangler secret put` only works after the Worker exists. Later deploys keep existing secrets even without the file (`keepSecrets`).
 - v2 events from 2014-2017 have no timestamps and some have no `secondActor`. Keep them as recorded.
 - Nested `ctx.storage.transactionSync` calls aren't documented, so we avoid them (see `writeRosters` vs `setRosters` in `worker/league.ts`).
-- The dev league's id is 0, which is falsy. Guard with `id == null`, never `!id` (this broke game creation in `./dev up` once).
+- The dev league's id is 0, which is falsy. Guard with `id == null`, never `!id` (this broke game creation in `yarn dev` once).

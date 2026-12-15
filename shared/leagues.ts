@@ -7,7 +7,7 @@
 import type { League } from './types';
 import data from './leagues.json' with { type: 'json' };
 
-// In development (`./dev up`) there is one more league, only on your machine,
+// In development (`yarn dev`) there is one more league, only on your machine,
 // with made up teams and games (see worker/dev.ts). It is the current league so
 // the stat keeper records games locally. The real leagues are read from
 // production.

@@ -83,7 +83,7 @@ yarn test            # unit tests
 yarn e2e             # the stat keeper in a real browser
 ```
 
-The e2e tests (`e2e/`) drive the stat keeper through whole games against a production build of the app, then check what was saved in the league's Durable Object. Each test starts with a fresh league from `e2e/fixtures.ts`. The test server uses in memory storage so it never touches your local data. Install the browser once with `yarn playwright install chromium` (on Linux add `--with-deps` if system libraries are missing). `yarn e2e -g basic` runs matching tests, `yarn e2e --headed` opens a browser window so you can watch. The tests build the app (~10s) and serve it on port 5174.
+The e2e tests (`e2e/`) drive the stat keeper through whole games against a production build of the app, then check what was saved in the league's Durable Object. Each test starts with a fresh league from `e2e/fixtures.ts`. The test server uses in memory storage so it never touches your local data. Install the browser once with `yarn playwright install chromium` (on Linux add `--with-deps` if system libraries are missing). `yarn e2e -g basic` runs matching tests, `yarn e2e --headed` opens a browser window so you can watch. If `yarn dev` is running the tests use it (and its dev league); otherwise they build the app (~10s) and serve it on port 5174.
 
 ## Deploying
 

@@ -6,7 +6,7 @@
 
 import { test as base, expect, type APIRequestContext } from '@playwright/test';
 import { readFileSync, existsSync } from 'node:fs';
-import { currentLeague } from '../shared/leagues';
+import { currentLeague, devLeague } from '../shared/leagues';
 import type { Game, LeagueExport, Matchup, Team, TeamPlayer } from '../shared/types';
 import type { StatLine } from '../shared/stats';
 import rosterFixture from '../shared/fixtures/rosters.json' with { type: 'json' };
@@ -15,8 +15,9 @@ export { expect };
 
 export type Rosters = Record<string, string[]>;
 
-// The app is a production build, so its current league is the real one.
-const leagueUnderTest = currentLeague;
+// When scripts/e2e.ts reuses the dev server (E2E_DEV) the app is the dev build,
+// whose current league is the dev league.
+const leagueUnderTest = process.env.E2E_DEV ? devLeague : currentLeague;
 
 // The league under test, i.e. its Durable Object
 export class League {

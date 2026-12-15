@@ -1,9 +1,9 @@
 import { defineConfig } from '@playwright/test';
 
-const port = 5174; // so it can run next to `./dev up`
+const port = 5174; // so it can run next to the dev server
 
-// Set by `./dev e2e` when `./dev up` is running: the tests use the dev server
-// (and its dev league) instead of booting a production build of their own.
+// Set by scripts/e2e.ts when the dev server is running: the tests use it (and
+// its dev league) instead of booting a production build of their own.
 const devServer = !!process.env.E2E_DEV;
 
 export default defineConfig({
@@ -23,7 +23,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   // the production build, with in memory storage (see vite.config.ts).
-  // `./dev e2e` runs the build itself (E2E_BUILT) so its output is visible
+  // scripts/e2e.ts runs the build itself (E2E_BUILT) so its output is visible
   webServer: devServer
     ? undefined
     : {

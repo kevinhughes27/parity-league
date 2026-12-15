@@ -1,6 +1,6 @@
 // API tests against the real Worker + Durable Object (in workerd).
 //
-// Tests run in development mode (like `./dev up`) so they use the dev league,
+// Tests run in development mode (like `yarn dev`) so they use the dev league,
 // the only local one. Reading any other league would go to production.
 // Replaces v2's test_api.py / test_admin.py.
 

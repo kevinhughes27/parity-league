@@ -15,8 +15,8 @@ export { expect };
 
 export type Rosters = Record<string, string[]>;
 
-// When `./dev e2e` reuses `./dev up` (E2E_DEV, see playwright.config.ts) the
-// app is the dev build, whose current league is the dev league.
+// When scripts/e2e.ts reuses the dev server (E2E_DEV) the app is the dev build,
+// whose current league is the dev league.
 const leagueUnderTest = process.env.E2E_DEV ? devLeague : currentLeague;
 
 // The league under test, i.e. its Durable Object
@@ -131,6 +131,7 @@ function adminPassword() {
   const path = new URL('../.dev.vars', import.meta.url);
   const vars = existsSync(path) ? readFileSync(path, 'utf-8') : '';
   const password = vars.match(/^ADMIN_PASSWORD\s*=\s*"?([^"\n]*)"?/m)?.[1];
-  if (!password) throw new Error('ADMIN_PASSWORD missing from .dev.vars (run ./dev setup)');
+  if (!password)
+    throw new Error('ADMIN_PASSWORD missing from .dev.vars (copy .dev.vars.example to .dev.vars)');
   return password;
 }

@@ -1,4 +1,4 @@
-// The dev league (worker/dev.ts). Tests run in development mode like `./dev up`.
+// The dev league (worker/dev.ts). Tests run in development mode like `yarn dev`.
 
 import { exports } from 'cloudflare:workers';
 import { expect, it } from 'vitest';

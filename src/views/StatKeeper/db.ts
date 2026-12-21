@@ -32,12 +32,14 @@ export interface StoredGame {
   // homeTeam
   homeTeam: string; // This is homeTeamName
   homeTeamId: number;
-  homeRoster: StoredPlayer[];
+  homeRoster: StoredPlayer[]; // Stat keeper roster used for line selection and recording
+  homeGameRoster?: StoredPlayer[]; // Final game roster saved with the game
 
   // awayTeam
   awayTeam: string; // This is awayTeamName
   awayTeamId: number;
-  awayRoster: StoredPlayer[];
+  awayRoster: StoredPlayer[]; // Stat keeper roster used for line selection and recording
+  awayGameRoster?: StoredPlayer[]; // Final game roster saved with the game
 
   // Game state
   points: Point[];

@@ -92,6 +92,8 @@ export class Bookkeeper {
       awayTeamId: awayTeam.id,
       homeRoster: sortedHomeRoster,
       awayRoster: sortedAwayRoster,
+      homeGameRoster: [...sortedHomeRoster],
+      awayGameRoster: [...sortedAwayRoster],
 
       // Game state
       points: [],
@@ -212,10 +214,14 @@ export class Bookkeeper {
       week: this.game.week,
       homeTeam: this.game.homeTeam,
       homeScore: this.game.homeScore,
-      homeRoster: [...this.game.homeRoster.map(p => p.name)].sort((a, b) => a.localeCompare(b)),
+      homeRoster: (this.game.homeGameRoster ?? this.game.homeRoster)
+        .map(p => p.name)
+        .sort((a, b) => a.localeCompare(b)),
       awayTeam: this.game.awayTeam,
       awayScore: this.game.awayScore,
-      awayRoster: [...this.game.awayRoster.map(p => p.name)].sort((a, b) => a.localeCompare(b)),
+      awayRoster: (this.game.awayGameRoster ?? this.game.awayRoster)
+        .map(p => p.name)
+        .sort((a, b) => a.localeCompare(b)),
       points: this.game.points.map(point => ({
         offensePlayers: [...point.offensePlayers].sort(),
         defensePlayers: [...point.defensePlayers].sort(),
@@ -698,6 +704,16 @@ export class Bookkeeper {
 
   getAwayRoster(): StoredPlayer[] {
     return sortRosters(this.game.awayRoster);
+  }
+
+  // The final game roster includes players removed from the stat keeper roster
+  // after the game started (e.g. injuries).
+  getHomeGameRoster(): StoredPlayer[] {
+    return sortRosters(this.game.homeGameRoster ?? this.game.homeRoster);
+  }
+
+  getAwayGameRoster(): StoredPlayer[] {
+    return sortRosters(this.game.awayGameRoster ?? this.game.awayRoster);
   }
 
   // Team information accessors

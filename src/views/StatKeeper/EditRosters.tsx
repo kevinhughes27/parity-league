@@ -38,8 +38,8 @@ const EditRosters: React.FC<{
       const awayRosterFromBookkeeper = bookkeeper.getAwayRoster();
       sortAndSetHomeRoster(homeRosterFromBookkeeper);
       sortAndSetAwayRoster(awayRosterFromBookkeeper);
-      setOriginalHomeRoster(homeRosterFromBookkeeper);
-      setOriginalAwayRoster(awayRosterFromBookkeeper);
+      setOriginalHomeRoster(bookkeeper.getHomeGameRoster());
+      setOriginalAwayRoster(bookkeeper.getAwayGameRoster());
     } else {
       sortAndSetHomeRoster([]);
       sortAndSetAwayRoster([]);

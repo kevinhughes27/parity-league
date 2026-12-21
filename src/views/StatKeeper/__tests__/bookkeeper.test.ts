@@ -635,6 +635,47 @@ describe('Bookkeeper', () => {
     expect(bookkeeper.awayPlayers).toEqual(awayLine);
   });
 
+  test('keeps players removed after the game starts on the final game roster', async () => {
+    // Finish a point so the game has started
+    await bookkeeper.recordFirstActor(PLAYER1, true);
+    await bookkeeper.recordPoint();
+
+    const newHomeRoster = homeLine
+      .filter(name => name !== PLAYER1)
+      .map(name => ({ name, is_open: true }));
+    const newAwayRoster = awayLine.map(name => ({ name, is_open: true }));
+
+    await bookkeeper.updateRosters(newHomeRoster, newAwayRoster);
+
+    // Removed from the stat keeper roster used for lines
+    expect(bookkeeper.getHomeRoster().map(p => p.name)).not.toContain(PLAYER1);
+
+    // But kept on the final game roster uploaded with the game
+    expect(bookkeeper.getHomeGameRoster().map(p => p.name)).toContain(PLAYER1);
+    expect(bookkeeper.getAPIPayload().homeRoster).toContain(PLAYER1);
+  });
+
+  test('removes players edited before the game starts from the final game roster', async () => {
+    const initialStoredGame = createInitialStoredGame(
+      mockLeague,
+      mockWeek,
+      mockHomeTeam,
+      mockAwayTeam
+    );
+    const freshBookkeeper = new Bookkeeper(initialStoredGame, mockLeague, 3);
+
+    const newHomeRoster = homeLine
+      .filter(name => name !== PLAYER3)
+      .map(name => ({ name, is_open: true }));
+    const newAwayRoster = awayLine.map(name => ({ name, is_open: true }));
+
+    await freshBookkeeper.updateRosters(newHomeRoster, newAwayRoster);
+
+    expect(freshBookkeeper.getHomeRoster().map(p => p.name)).not.toContain(PLAYER3);
+    expect(freshBookkeeper.getHomeGameRoster().map(p => p.name)).not.toContain(PLAYER3);
+    expect(freshBookkeeper.getAPIPayload().homeRoster).not.toContain(PLAYER3);
+  });
+
   test('should handle roster update when active lines are null', async () => {
     // Create a fresh game without any active players selected
     const initialStoredGame = createInitialStoredGame(

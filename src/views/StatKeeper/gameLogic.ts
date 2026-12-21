@@ -53,6 +53,13 @@ export function mapEventToApiEvent(event: Event): ApiPointEvent {
   };
 }
 
+function mergeRosters(existing: StoredPlayer[], incoming: StoredPlayer[]): StoredPlayer[] {
+  const byName = new Map<string, StoredPlayer>();
+  for (const player of existing) byName.set(player.name, player);
+  for (const player of incoming) byName.set(player.name, player);
+  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
 // PointMethods class - operates on Point data without modifying it
 export class PointMethods {
   constructor(private point: ApiPoint) {}
@@ -465,8 +472,30 @@ export class GameMethods {
   }
 
   updateRosters(homeRoster: StoredPlayer[], awayRoster: StoredPlayer[]): void {
+    const gameStarted = this.game.points.length > 0 || this.game.activePoint !== null;
+    const previousHomeRoster = this.game.homeRoster;
+    const previousAwayRoster = this.game.awayRoster;
+
     this.game.homeRoster = [...homeRoster].sort((a, b) => a.name.localeCompare(b.name));
     this.game.awayRoster = [...awayRoster].sort((a, b) => a.name.localeCompare(b.name));
+
+    // Before the game starts, editing the roster changes who is in the game.
+    // Once it has started, removing someone (e.g. an injury) takes them out of
+    // the stat keeper roster for line selection, but keeps them on the final
+    // game roster so their earlier stats and the game view stay intact.
+    if (gameStarted) {
+      this.game.homeGameRoster = mergeRosters(
+        this.game.homeGameRoster ?? previousHomeRoster,
+        this.game.homeRoster
+      );
+      this.game.awayGameRoster = mergeRosters(
+        this.game.awayGameRoster ?? previousAwayRoster,
+        this.game.awayRoster
+      );
+    } else {
+      this.game.homeGameRoster = [...this.game.homeRoster];
+      this.game.awayGameRoster = [...this.game.awayRoster];
+    }
 
     // Automatically remove players from active line if they're no longer in roster
     const homeRosterNames = new Set(homeRoster.map(player => player.name));

@@ -146,6 +146,53 @@ test('edit rosters mid game', async ({ page, rosters }) => {
   await expectPlayByPlay(page, ['1.Kevin Hughes(S) passed to Krys Kudakiewicz']);
 });
 
+test('remove player mid game for injury', async ({ page, rosters, league }) => {
+  await startStatKeeper(page);
+
+  // create game
+  await selectTeams(page, home, away);
+  await expectRosters(page, rosters[home], rosters[away]);
+  await startGame(page);
+
+  // play a point with Brian Kells
+  await expectHelpMessage(page, 'Select players for the first point.');
+  const homeLine = rosters[home].slice(0, 6);
+  const awayLine = rosters[away].slice(0, 6);
+  await selectLines(page, homeLine, awayLine);
+  await expectLinesSelected(page);
+  await startPoint(page);
+
+  await clickButton(page, 'Brian Kells');
+  await clickButton(page, 'Pull');
+  await clickButton(page, 'Owen Lumley');
+  await clickButton(page, 'Heather McCabe');
+  await clickButton(page, 'Kevin Barford');
+  await clickButton(page, 'Point!');
+
+  // Brian is injured: remove him from the stat keeper roster
+  await openMenuItem(page, 'Edit Rosters');
+  await removePlayer(page, 'Brian Kells');
+  await clickButton(page, 'Update Rosters');
+
+  // he is gone from line selection, so flipping picks the 6 bench players
+  await expectText(page, 'Players not on the previous line are pre-selected. Adjust and confirm.');
+  await expect(page.getByRole('button', { name: 'Brian Kells' })).toHaveCount(0);
+  await expectLinesSelected(page);
+
+  await startPoint(page);
+  const homeBench = rosters[home].slice(6);
+  await clickButton(page, homeBench[0]);
+  await clickButton(page, homeBench[1]);
+  await clickButton(page, homeBench[2]);
+  await clickButton(page, 'Point!');
+
+  // submit and check Brian is still on the final game roster
+  await submitGame(page);
+  const game = await league.game();
+  expect(game.homeRoster).toContain('Brian Kells');
+  expect(game.stats['Brian Kells'].pulls).toBe(1);
+});
+
 test('custom substitutes', async ({ page, rosters, league }) => {
   await startStatKeeper(page);
 
